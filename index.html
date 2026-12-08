@@ -26,7 +26,7 @@
         </div>
       </header>
 
-      <p class="public-notice" role="note">公开展示快照 · 截至 2026-12-08｜公开版仅供查看，积分赛对手已匿名化；本地原始数据库不对外开放。</p>
+      <p class="public-notice" id="publicNotice" role="note">公开展示版 · 战绩只读；数据来源：公开赛事记录及个人确认。</p>
       <section class="hero-image" aria-label="雄狮对峙横幅">
         <img src="lion-rivalry-hero.png" alt="两只雄狮在夕阳草原中对峙搏斗" />
       </section>
@@ -407,11 +407,11 @@
           <div class="opponent-search">
             <div>
               <h3>对手查询</h3>
-              <p>输入对手编号，查看历史交手、胜率和积分变化。</p>
+              <p>输入对手姓名，查看历史交手、胜率和积分变化。</p>
             </div>
             <label>
               <span>对手名</span>
-              <input id="opponentSearchInput" type="search" placeholder="例如：球友001" autocomplete="off" />
+              <input id="opponentSearchInput" type="search" placeholder="例如：输入姓名" autocomplete="off" />
             </label>
           </div>
           <div id="opponentSearchResult" class="opponent-search-result" aria-live="polite"></div>
@@ -483,6 +483,7 @@
 
     <script src="player-identities.js"></script>
     <script src="forecast-model.js"></script>
+    <script src="public-data.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
