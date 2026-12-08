@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>狮王争霸赛</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">乒乓升降让球制</p>
+          <h1>狮王争霸赛</h1>
+        </div>
+        <div class="control-stack">
+          <span class="ghost-link">公开展示版</span>
+          <a class="ghost-link" href="training-machine.html">发球机训练</a>
+          <div class="pair-tabs" id="pairTabs" role="tablist" aria-label="查看对阵"></div>
+          <div class="top-actions" aria-label="筛选视图">
+            <button class="seg active" type="button" data-filter="all">全部</button>
+            <button class="seg" type="button" data-filter="recent12">近12届</button>
+            <button class="seg" type="button" data-filter="close">决胜局</button>
+            <button id="rivalryPdfButton" class="secondary-btn print-hide" type="button">导出 PDF</button>
+          </div>
+        </div>
+      </header>
+
+      <p class="public-notice" role="note">公开展示快照 · 截至 2026-12-08｜公开版仅供查看，积分赛对手已匿名化；本地原始数据库不对外开放。</p>
+      <section class="hero-image" aria-label="雄狮对峙横幅">
+        <img src="lion-rivalry-hero.png" alt="两只雄狮在夕阳草原中对峙搏斗" />
+      </section>
+
+      <section class="tactics-panel" aria-labelledby="tacticsTitle">
+        <div class="panel-head">
+          <div>
+            <h2 id="tacticsTitle">长胶打法复核图</h2>
+            <p>按进攻启动、防守控短、过渡变化重新分类；加入“刮”，并复核上下旋适用场景。</p>
+          </div>
+        </div>
+        <figure class="tactics-figure">
+          <img src="long-pips-tactics-image2-v3.png" alt="直拍无海绵单胶皮长胶打法图进攻防守分类版" />
+        </figure>
+        <div class="tactics-notes" aria-label="撇和拱的复核说明">
+          <span><strong>进攻启动</strong>：拱、撇、刮，主要抢下旋、不转和弱旋转，争取主动。</span>
+          <span><strong>防守控短</strong>：磕、挤、挡，主要应对上旋和强弧圈，先控节奏与落点。</span>
+          <span><strong>过渡变化</strong>：搓、削，用于台内控制和中远台过渡，制造下沉与落点变化。</span>
+        </div>
+      </section>
+
+      <section class="league-dashboard" id="leagueDashboard" aria-labelledby="leagueTitle">
+        <div class="panel-head league-head">
+          <div>
+            <p class="eyebrow">League Mode</p>
+            <h2 id="leagueTitle">联赛总览</h2>
+            <p>所有选手都可以彼此对战；选择任意对阵后，下方让球分析会自动切换到该组合。</p>
+          </div>
+          <label class="pair-search print-hide">
+            <span>对阵搜索</span>
+            <input id="pairSearchInput" type="search" placeholder="例如：中海猛狮 / 老狮王" autocomplete="off" />
+          </label>
+        </div>
+        <div id="leagueOverviewCards" class="league-overview-grid" aria-label="联赛指标"></div>
+        <div id="identityGroupCard" class="identity-group-card" aria-label="参赛身份关系"></div>
+        <div class="league-layout">
+          <article id="leagueFocus" class="league-focus-card"></article>
+          <article class="league-selector-card">
+            <div class="section-mini-head">
+              <h3>对阵选择器</h3>
+              <p>焦点、最近和全部对阵集中在这里，顶部不再无限横向铺开。</p>
+            </div>
+            <div id="pairSelectorList" class="pair-selector-list"></div>
+          </article>
+        </div>
+        <div class="league-layout league-layout-balanced">
+          <article class="league-selector-card">
+            <div class="section-mini-head">
+              <h3>选手榜</h3>
+              <p>按胜场、胜率和活跃度快速查看联赛角色。</p>
+            </div>
+            <div id="playerStandings" class="player-standings"></div>
+          </article>
+          <article class="league-selector-card matrix-card">
+            <div class="section-mini-head">
+              <h3>对阵矩阵</h3>
+              <p>点击任意格子进入对应对阵详情；未交手的组合显示待战。</p>
+            </div>
+            <div id="pairMatrix" class="pair-matrix-wrap"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="score-grid" aria-label="总览">
+        <article class="metric primary">
+          <span class="label">下一届让球</span>
+          <strong id="currentHandicap">-</strong>
+          <span class="hint">下一届按此分数开打</span>
+        </article>
+        <article class="metric">
+          <span class="label">所选战绩</span>
+          <strong id="overallRecord">-</strong>
+          <span class="hint" id="recordHint">老狮王 - 对手</span>
+        </article>
+        <article class="metric">
+          <span class="label">所选老狮王胜率</span>
+          <strong id="lionRate">-</strong>
+          <span class="hint" id="sampleHint">样本</span>
+        </article>
+        <article class="metric">
+          <span class="label" id="opponentRateLabel">所选对手胜率</span>
+          <strong id="recentCubRate">-</strong>
+          <span class="hint">对比当前视图</span>
+        </article>
+      </section>
+
+      <section class="analysis-layout">
+        <article class="panel wide entry-panel">
+          <div class="panel-head">
+            <div>
+              <h2>录入新战绩</h2>
+              <p id="nextMatchHint">下一届将自动读取当前赛后让球。</p>
+            </div>
+            <button class="ghost-btn" type="button" id="clearAdded">恢复内置战绩</button>
+          </div>
+          <form class="entry-form" id="matchForm">
+            <label>
+              <span>比赛日期</span>
+              <input id="matchDateInput" type="date" required />
+            </label>
+            <label>
+              <span>本场让球方</span>
+              <select id="openingGiverInput"></select>
+            </label>
+            <label>
+              <span>本场让球数</span>
+              <select id="openingHandicapInput" required></select>
+            </label>
+            <label>
+              <span>选手一</span>
+              <select id="playerAInput" required></select>
+            </label>
+            <label>
+              <span>选手二</span>
+              <select id="opponentInput" required></select>
+            </label>
+            <label>
+              <span>获胜方</span>
+              <select id="winnerInput" required></select>
+            </label>
+            <label>
+              <span>负方局数</span>
+              <select id="loserGamesInput" required>
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
+            </label>
+            <button class="submit-btn" type="submit">加入战绩</button>
+          </form>
+          <p class="form-message" id="formMessage" aria-live="polite"></p>
+        </article>
+
+        <article class="panel wide match-table-card">
+          <div class="panel-head">
+            <div>
+              <h2>让球制度表现</h2>
+              <p>按本届开打前的让球数统计双方表现。</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>让球数</th>
+                  <th>场次</th>
+                  <th id="handicapAName">让球方</th>
+                  <th id="handicapBName">受让方</th>
+                  <th id="handicapARateName">让球方胜率</th>
+                  <th id="handicapBRateName">受让方胜率</th>
+                  <th>平均净胜局</th>
+                </tr>
+              </thead>
+              <tbody id="handicapTable"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>让球分水岭</h2>
+              <p>每个让球分下的胜场占比和样本数。</p>
+            </div>
+          </div>
+          <div class="legend" aria-label="颜色说明">
+            <span><i class="legend-dot lion-dot"></i><b id="legendAName">让球方</b>胜场</span>
+            <span><i class="legend-dot cub-dot"></i><b id="legendBName">受让方</b>胜场</span>
+          </div>
+          <div id="handicapBalanceChart" class="stacked-chart" role="img" aria-label="不同让球数下双方胜场占比"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>历程走势</h2>
+              <p>赛后让球分的升降轨迹。</p>
+            </div>
+          </div>
+          <div id="trendChart" class="chart" role="img" aria-label="赛后让球分走势"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>趋势预测</h2>
+              <p>结合当前让球与近期状态。</p>
+            </div>
+          </div>
+          <div class="forecast" id="forecast"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>比分分布</h2>
+              <p>看谁赢得更轻松，谁更常打到决胜局。</p>
+            </div>
+          </div>
+          <div id="scoreChart" class="bars"></div>
+        </article>
+
+        <article class="panel wide">
+          <div class="panel-head">
+            <div>
+              <h2>完整战绩</h2>
+              <p>默认按最新比赛倒序展示；每组对阵独立编号、独立计算让球。</p>
+            </div>
+          </div>
+          <div class="match-date-filter print-hide" aria-label="按日期和选手查询争霸赛对局">
+            <label for="matchDateFilterInput">
+              <span>比赛日期</span>
+              <input id="matchDateFilterInput" type="date" />
+            </label>
+            <label for="matchPlayer1FilterInput">
+              <span>选手1</span>
+              <select id="matchPlayer1FilterInput"></select>
+            </label>
+            <label for="matchPlayer2FilterInput">
+              <span>选手2</span>
+              <select id="matchPlayer2FilterInput"></select>
+            </label>
+            <button id="clearMatchDateFilter" class="secondary-btn" type="button">清空条件</button>
+            <span id="matchDateFilterStatus" class="match-date-filter-status" aria-live="polite">未设置筛选条件</span>
+          </div>
+          <div class="table-wrap compact">
+            <table>
+              <thead>
+                <tr>
+                  <th>比赛日期</th>
+                  <th>届数</th>
+                  <th>让球方/选手一</th>
+                  <th>受让方/选手二</th>
+                  <th>让球数</th>
+                  <th>比分</th>
+                  <th>获胜方</th>
+                  <th>赛后升降</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="matchTable"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel wide rating-panel">
+          <div class="panel-head">
+            <div>
+              <h2>个人积分赛战绩</h2>
+              <p>记录和外部对手的赛前积分、胜负、积分变化与比分，按比赛时间倒序展示。</p>
+            </div>
+            <button id="ratingPdfButton" class="secondary-btn print-hide" type="button">导出 PDF</button>
+          </div>
+          <div class="rating-summary" id="ratingSummary" aria-label="个人积分赛总览"></div>
+          <div class="rating-analytics" aria-label="个人积分赛分析图表">
+            <article class="rating-chart-card status-chart-card">
+              <div>
+                <h3>竞技状态仪表盘</h3>
+                <p>结合最近 20 场、最近 60 场、净积分和对手强度，给出当前状态标签和下一阶段提醒。</p>
+              </div>
+              <div id="ratingStatusPanel" class="status-panel"></div>
+            </article>
+            <article class="rating-chart-card rating-rule-chart-card">
+              <div>
+                <h3>积分变动规则参考</h3>
+                <p>按双方会员积分差距查看胜负后对应的加分和减分，用于复核单场积分变化。</p>
+              </div>
+              <div class="rating-rule-panel" aria-label="胜负场次计算集分表">
+                <div class="rating-rule-summary">
+                  <span>
+                    <em>分差越小</em>
+                    <strong>胜负收益接近</strong>
+                  </span>
+                  <span>
+                    <em>低分胜高分</em>
+                    <strong class="score-up">爆冷涨分更大</strong>
+                  </span>
+                  <span>
+                    <em>高分负低分</em>
+                    <strong class="score-down">失分风险更高</strong>
+                  </span>
+                </div>
+                <div class="table-wrap compact rating-rule-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>会员积分分差</th>
+                        <th>积分高者胜 / 积分低者负</th>
+                        <th>积分高者负 / 积分低者胜</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>0-12</td><td><strong class="score-up">8</strong></td><td><strong class="score-down">8</strong></td></tr>
+                      <tr><td>13-37</td><td><strong class="score-up">7</strong></td><td><strong class="score-down">10</strong></td></tr>
+                      <tr><td>38-62</td><td><strong class="score-up">6</strong></td><td><strong class="score-down">13</strong></td></tr>
+                      <tr><td>63-87</td><td><strong class="score-up">5</strong></td><td><strong class="score-down">16</strong></td></tr>
+                      <tr><td>88-112</td><td><strong class="score-up">4</strong></td><td><strong class="score-down">20</strong></td></tr>
+                      <tr><td>113-137</td><td><strong class="score-up">3</strong></td><td><strong class="score-down">25</strong></td></tr>
+                      <tr><td>138-162</td><td><strong class="score-up">2</strong></td><td><strong class="score-down">30</strong></td></tr>
+                      <tr><td>163-187</td><td><strong class="score-up">2</strong></td><td><strong class="score-down">35</strong></td></tr>
+                      <tr><td>188-212</td><td><strong class="score-up">1</strong></td><td><strong class="score-down">40</strong></td></tr>
+                      <tr><td>213-237</td><td><strong class="score-up">1</strong></td><td><strong class="score-down">45</strong></td></tr>
+                      <tr><td>238以上</td><td><strong>0</strong></td><td><strong class="score-down">50</strong></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </article>
+            <article class="rating-chart-card heatmap-chart-card">
+              <div>
+                <h3>分段胜率热力墙</h3>
+                <p>按月份和对手分段观察胜率、场次和净积分，快速看出舒适区、突破区和风险区。</p>
+              </div>
+              <div id="ratingHeatmap" class="rating-heatmap"></div>
+            </article>
+            <article class="rating-chart-card daily-recap-chart-card">
+              <div>
+                <h3>比赛日复盘卡片</h3>
+                <p>自动挑出最近关键比赛日，用一句话总结涨分来源、失血原因和代表性胜负。</p>
+              </div>
+              <div id="dailyRecapCards" class="daily-recap-list"></div>
+            </article>
+            <article class="rating-chart-card prediction-chart-card">
+              <div>
+                <h3>月度预测等级分变化</h3>
+                <p>绿色为截至当月月底的预测等级分，金色为当月对手平均积分，用同一张图观察自己是否真正提高。</p>
+              </div>
+              <div id="ratingPredictionChart" class="prediction-chart"></div>
+            </article>
+            <article class="rating-chart-card band-chart-card">
+              <div>
+                <h3>积分分段胜率</h3>
+                <p>以半年为时间单位统计；低分和高分尾部合并，核心区间按 50 分观察。</p>
+              </div>
+              <div id="ratingBandChart" class="rating-bars band-bars"></div>
+            </article>
+            <article class="rating-chart-card top-win-chart-card">
+              <div>
+                <h3>最佳胜局 100 场</h3>
+                <p>按被击败对手的赛前等级分排序，多列展示，点击姓名可查看历史交手。</p>
+              </div>
+              <div class="top-win-toggle print-hide" aria-label="最佳胜局筛选">
+                <button class="active" type="button" data-top-win-mode="all">全部胜局</button>
+                <button type="button" data-top-win-mode="unique">选手不重复</button>
+              </div>
+              <div id="topWinMatches" class="top-win-list"></div>
+            </article>
+            <article class="rating-chart-card">
+              <div>
+                <h3>年度胜率</h3>
+                <p>按年份拆分个人积分赛表现，避免 2025 和 2026 混在一起。</p>
+              </div>
+              <div id="yearlyWinChart" class="rating-bars"></div>
+            </article>
+            <article class="rating-chart-card">
+              <div>
+                <h3>高手突破趋势</h3>
+                <p>按年份和月份看 1500+、1550+、1600+ 对手的胜场变化。</p>
+              </div>
+              <div id="highRatingBreakthrough" class="breakthrough-panel"></div>
+            </article>
+            <article class="rating-chart-card">
+              <div>
+                <h3>惜败突破机会</h3>
+                <p>筛出 1600+ 对手里只差一局的负局，作为下一批重点挑战对象。</p>
+              </div>
+              <div id="closeLossOpportunities" class="close-loss-list"></div>
+            </article>
+            <article class="rating-chart-card">
+              <div>
+                <h3>每日净积分</h3>
+                <p>只看近期和波动最大的比赛日，避免长滚动。</p>
+              </div>
+              <div id="dailyPointChart" class="rating-bars compact-bars"></div>
+            </article>
+          </div>
+          <div class="opponent-search">
+            <div>
+              <h3>对手查询</h3>
+              <p>输入对手编号，查看历史交手、胜率和积分变化。</p>
+            </div>
+            <label>
+              <span>对手名</span>
+              <input id="opponentSearchInput" type="search" placeholder="例如：球友001" autocomplete="off" />
+            </label>
+          </div>
+          <div id="opponentSearchResult" class="opponent-search-result" aria-live="polite"></div>
+          <div class="rating-table-tools">
+            <div>
+              <h3>完整积分赛明细</h3>
+              <p>可按比赛时间、积分变动或对手积分排序，快速查看关键胜负。</p>
+            </div>
+            <div class="rating-tool-controls">
+              <label class="checkbox-control">
+                <input id="ratingWinOnlyInput" type="checkbox" />
+                <span>只显示胜局</span>
+              </label>
+              <label>
+                <span>排序</span>
+                <select id="ratingSortSelect">
+                  <option value="date-desc">时间倒序</option>
+                  <option value="rating-desc">积分变动从高到低</option>
+                  <option value="rating-asc">积分变动从低到高</option>
+                  <option value="opponent-rating-desc">对手赛前积分从高到低</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="table-wrap compact rating-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>比赛时间</th>
+                  <th>序号</th>
+                  <th>对手姓名</th>
+                  <th>对手赛前积分</th>
+                  <th>胜负</th>
+                  <th>我方积分变动</th>
+                  <th>比分</th>
+                  <th>积分确认状态</th>
+                </tr>
+              </thead>
+              <tbody id="ratingMatchTable"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <div id="ratingOpponentModal" class="rating-modal print-hide" hidden>
+      <div class="rating-modal-backdrop" data-modal-close></div>
+      <section class="rating-modal-panel" role="dialog" aria-modal="true" aria-labelledby="ratingOpponentModalTitle">
+        <button class="rating-modal-close" type="button" aria-label="关闭" data-modal-close>×</button>
+        <div id="ratingOpponentModalContent"></div>
+      </section>
+    </div>
+
+    <div id="ratingHeatmapModal" class="rating-modal print-hide" hidden>
+      <div class="rating-modal-backdrop" data-heatmap-modal-close></div>
+      <section class="rating-modal-panel heatmap-modal-panel" role="dialog" aria-modal="true" aria-labelledby="ratingHeatmapModalTitle">
+        <button class="rating-modal-close" type="button" aria-label="关闭" data-heatmap-modal-close>×</button>
+        <div id="ratingHeatmapModalContent"></div>
+      </section>
+    </div>
+
+    <div id="dailyPointModal" class="rating-modal print-hide" hidden>
+      <div class="rating-modal-backdrop" data-daily-point-modal-close></div>
+      <section class="rating-modal-panel" role="dialog" aria-modal="true" aria-labelledby="dailyPointModalTitle">
+        <button class="rating-modal-close" type="button" aria-label="关闭" data-daily-point-modal-close>×</button>
+        <div id="dailyPointModalContent"></div>
+      </section>
+    </div>
+
+    <script src="player-identities.js"></script>
+    <script src="forecast-model.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

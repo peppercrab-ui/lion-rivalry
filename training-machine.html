@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>发球机训练打卡</title>
+    <link rel="stylesheet" href="training.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">反手长胶 + 反手反胶横打 + 正手反胶进攻</p>
+          <h1>发球机训练打卡</h1>
+          <p class="subtitle">知识点熟练制：按挡、磕、削、拱、刮、撇、打、直拍横打、倒板正手反胶的顺序训练；一个知识点练熟后，再手动进入下一个知识点。</p>
+        </div>
+        <nav class="top-actions print-hide" aria-label="页面操作">
+          <a class="ghost-link" href="index.html">返回狮王争霸</a>
+          <button id="printButton" class="secondary-btn" type="button">打印 / 导出 PDF</button>
+          <button id="resetButton" class="ghost-btn" type="button">清空打卡</button>
+        </nav>
+      </header>
+
+      <section class="summary-grid" aria-label="训练总览">
+        <article class="summary-card primary">
+          <span>当前训练压力</span>
+          <strong id="pressureValue">基础档</strong>
+          <em>随本专项次数递进</em>
+        </article>
+        <article class="summary-card primary">
+          <span>当前知识点</span>
+          <strong id="targetValue">稳动作</strong>
+          <em>练熟再进阶</em>
+        </article>
+        <article class="summary-card">
+          <span>训练进度</span>
+          <strong id="cycleValue">第1项</strong>
+          <em id="cycleHint">当前专项已练 0 次</em>
+        </article>
+        <article class="summary-card" id="progressCard">
+          <span>累计打卡</span>
+          <strong>-</strong>
+          <em>打卡后自动统计</em>
+        </article>
+      </section>
+
+      <section class="config-panel">
+        <div>
+          <h2>当前训练安排</h2>
+          <p id="currentSessionInfo">系统会固定停留在当前知识点，直到你确认熟练后再进入下一项。</p>
+        </div>
+        <div class="date-fields">
+          <label>
+            <span>本次训练日期</span>
+            <input id="sessionDateInput" type="date" />
+          </label>
+          <label>
+            <span>本次体感</span>
+            <select id="sessionFeelInput">
+              <option value="">未填</option>
+              <option value="good">状态好</option>
+              <option value="normal">正常</option>
+              <option value="tired">偏疲劳</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="daily-tabs print-hide" id="dayTabs" aria-label="训练知识点筛选"></section>
+
+      <section class="training-panel">
+        <div class="panel-head">
+          <div>
+            <h2 id="trainingPanelTitle">本次训练科目</h2>
+            <p>每次只练当前知识点，不混练；完成情况点按钮记录，问题记录只写核心失误。提交后仍停留在当前知识点，练熟后再进阶。</p>
+          </div>
+          <div class="panel-actions print-hide">
+            <div class="legend">
+              <span><i class="ok"></i>完成</span>
+              <span><i class="warn"></i>部分</span>
+              <span><i class="bad"></i>未完成</span>
+            </div>
+            <button id="completeSessionButton" class="secondary-btn" type="button">完成本次打卡</button>
+            <button id="masterSkillButton" class="secondary-btn" type="button">本知识点已熟练，进入下一项</button>
+            <button id="clearDraftButton" class="ghost-btn" type="button">清空本次草稿</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="training-table">
+            <thead>
+              <tr>
+                <th>知识点</th>
+                <th>训练模块</th>
+                <th>量化训练内容</th>
+                <th>发球机精准设置</th>
+                <th>完成情况</th>
+                <th>核心问题记录</th>
+              </tr>
+            </thead>
+            <tbody id="trainingTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="history-panel">
+        <div class="panel-head">
+          <div>
+            <h2>历史打卡记录</h2>
+            <p>最新记录在前；同一个知识点可以反复打卡，直到你认为熟练。</p>
+          </div>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+
+      <section class="review-panel">
+        <div class="panel-head">
+          <div>
+            <h2>每周复盘表</h2>
+            <p>每隔几次训练复盘一次；薄弱项继续停留在当前知识点补强。</p>
+          </div>
+        </div>
+        <div class="review-grid">
+          <label>
+            <span>本阶段训练概况</span>
+            <textarea data-review-key="weeklyRate" placeholder="当前知识点：______；完成次数：______；最卡技术：______"></textarea>
+          </label>
+          <label>
+            <span>本周核心进步</span>
+            <textarea data-review-key="weeklyProgress" placeholder="1. __________________&#10;2. __________________"></textarea>
+          </label>
+          <label>
+            <span>本周核心薄弱项</span>
+            <textarea data-review-key="weeklyWeakness" placeholder="1. __________________&#10;2. __________________"></textarea>
+          </label>
+          <label>
+            <span>下一步调整计划</span>
+            <textarea data-review-key="weeklyPlan" placeholder="1. 是否继续当前知识点：__________________&#10;2. 发球机参数调整：__________________&#10;3. 下一知识点准备：__________________"></textarea>
+          </label>
+        </div>
+      </section>
+
+      <section class="guide-panel">
+        <h2>极简填写与训练说明</h2>
+        <ol>
+          <li>训练顺序固定为：挡 → 磕 → 削 → 拱 → 刮 → 撇 → 打 → 直拍横打 → 倒板正手反胶。</li>
+          <li>一个阶段只练一个知识点；完成一次打卡不会自动跳项，只有点击“本知识点已熟练，进入下一项”才进阶。</li>
+          <li>每个训练模块只练一种旋转，先定拍面，再加落点，再提频率。</li>
+          <li>正手出现位置：挡、磕、削、拱、刮、撇只练下一板补位、过渡和跟进；打开始练正手机会球；倒板正手反胶才是正手专项。</li>
+          <li>训练中只记录完成情况和最关键的失误类型；连续出现部分或未完成，就继续停留在当前知识点。</li>
+          <li>断训几天也不会错过训练内容，回来继续当前知识点即可。</li>
+        </ol>
+      </section>
+    </main>
+
+    <script src="training.js"></script>
+  </body>
+</html>
