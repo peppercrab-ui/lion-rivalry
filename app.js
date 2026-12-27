@@ -538,9 +538,10 @@ function nextMatchInfo(key = activePairKey) {
 function renderPairSelectors() {
   const tabs = [
     { key: "all", label: "联赛总览" },
-    { key: focusPairKey, label: "老狮王 vs 中海猛狮" },
+    ...new Set([matches.at(-1)?.pairKey,focusPairKey,activePairKey].filter(k=>k&&k!=="all")),
   ];
   document.querySelector("#pairTabs").innerHTML = tabs
+    .map(t=>typeof t==="string"?{key:t,label:pairLabelFromKey(t)}:t)
     .map(
       ({ key, label }) => `
         <button
@@ -583,7 +584,7 @@ function renderLeagueDashboard() {
   const mostActive = activePairs.slice().sort((a, b) => b.total - a.total || b.activeAt - a.activeAt)[0];
   const overviewCards = [
     { label: "展示选手", value: `${displayPlayers().length}人`, hint: `${players.length}个参赛身份 · 同真人已合并` },
-    { label: "对阵组合", value: `${activePairs.length}组`, hint: `待战焦点：老狮王 vs 中海猛狮` },
+    { label: "对阵组合", value: `${activePairs.length}组`, hint: `焦点对阵 · 老狮王与中海猛狮已赛 ${focus.total} 场` },
     { label: "总场次", value: `${matches.length}场`, hint: latest ? `最新：${pairLabelFromKey(latest.pairKey)} ${matchResultText(latest)}` : "暂无战绩" },
     { label: "最活跃对阵", value: mostActive ? `${mostActive.total}场` : "待战", hint: mostActive ? pairLabelFromKey(mostActive.key) : "录入第一场后出现" },
   ];
@@ -2198,7 +2199,7 @@ function renderForecast() {
     </div>
     <div class="forecast-card">
       <strong>平分秋色点：约${Math.round(forecast.point)}分</strong>
-      <p>基于本组全部${forecast.sampleSize}局，模型参考范围约${pointRange}；这是双方胜率接近各半的估计，不代表下一局必然接近。</p>
+      <p>按本组 ${forecast.sampleSize} 场的胜负和时间趋势，模型参考范围约${pointRange}；此处使用整场趋势，首屏则按单局模拟。</p>
     </div>
     <div class="forecast-card">
       <strong>估计方法</strong>
@@ -2218,6 +2219,7 @@ function applyFilter(kind = activeFilter) {
   renderCharts(data);
   renderForecast();
   renderNextMatchHint();
+  Arena.league(matches,activePairKey,nextMatchInfo,players,chooseDuel);
 }
 
 function renderNextMatchHint() {
@@ -2314,7 +2316,7 @@ document.querySelectorAll(".seg").forEach((button) => {
   });
 });
 
-document.querySelector("#pairTabs").addEventListener("click", (event) => {
+document.querySelector("#pairTabs")?.addEventListener("click", (event) => {
   const button = event.target.closest("[data-pair-key]");
   if (!button) return;
   activePairKey = button.dataset.pairKey;
@@ -2322,7 +2324,7 @@ document.querySelector("#pairTabs").addEventListener("click", (event) => {
   applyFilter(activeFilter);
 });
 
-document.querySelector("#leagueDashboard").addEventListener("click", (event) => {
+document.querySelector("#leagueDashboard")?.addEventListener("click", (event) => {
   const button = event.target.closest("[data-pair-key]");
   if (!button) return;
   activePairKey = button.dataset.pairKey;
@@ -2331,12 +2333,12 @@ document.querySelector("#leagueDashboard").addEventListener("click", (event) => 
   document.querySelector(".score-grid")?.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
-document.querySelector("#pairSearchInput").addEventListener("input", (event) => {
+document.querySelector("#pairSearchInput")?.addEventListener("input", (event) => {
   pairSearchTerm = event.target.value;
   renderPairSelectorList();
 });
 
-document.querySelector("#matchDateFilterInput").addEventListener("change", (event) => {
+document.querySelector("#matchDateFilterInput")?.addEventListener("change", (event) => {
   activeMatchDate = normalizeMatchDateValue(event.target.value);
   if (hasMatchTableFilters()) {
     activePairKey = "all";
@@ -2347,7 +2349,7 @@ document.querySelector("#matchDateFilterInput").addEventListener("change", (even
   applyFilter(activeFilter);
 });
 
-document.querySelector("#matchPlayer1FilterInput").addEventListener("change", (event) => {
+document.querySelector("#matchPlayer1FilterInput")?.addEventListener("change", (event) => {
   activeMatchPlayer1 = event.target.value;
   if (hasMatchTableFilters()) {
     activePairKey = "all";
@@ -2358,7 +2360,7 @@ document.querySelector("#matchPlayer1FilterInput").addEventListener("change", (e
   applyFilter(activeFilter);
 });
 
-document.querySelector("#matchPlayer2FilterInput").addEventListener("change", (event) => {
+document.querySelector("#matchPlayer2FilterInput")?.addEventListener("change", (event) => {
   activeMatchPlayer2 = event.target.value;
   if (hasMatchTableFilters()) {
     activePairKey = "all";
@@ -2369,7 +2371,7 @@ document.querySelector("#matchPlayer2FilterInput").addEventListener("change", (e
   applyFilter(activeFilter);
 });
 
-document.querySelector("#clearMatchDateFilter").addEventListener("click", () => {
+document.querySelector("#clearMatchDateFilter")?.addEventListener("click", () => {
   activeMatchDate = "";
   activeMatchPlayer1 = "";
   activeMatchPlayer2 = "";
@@ -2379,7 +2381,7 @@ document.querySelector("#clearMatchDateFilter").addEventListener("click", () => 
   applyFilter(activeFilter);
 });
 
-document.querySelector("#matchForm").addEventListener("submit", async (event) => {
+document.querySelector("#matchForm")?.addEventListener("submit", async (event) => {
   event.preventDefault();
   const matchDate = document.querySelector("#matchDateInput")?.value || "";
   const playerA = document.querySelector("#playerAInput")?.value || "老狮王";
@@ -2407,7 +2409,7 @@ document.querySelector("#matchForm").addEventListener("submit", async (event) =>
   rerenderAll();
 });
 
-document.querySelector("#clearAdded").addEventListener("click", async () => {
+document.querySelector("#clearAdded")?.addEventListener("click", async () => {
   if (useServerDb) {
     const response = await fetch("/api/reset", { method: "POST" });
     if (!response.ok) {
@@ -2427,19 +2429,19 @@ document.querySelector("#clearAdded").addEventListener("click", async () => {
   rerenderAll();
 });
 
-document.querySelector("#matchTable").addEventListener("click", async (event) => {
+document.querySelector("#matchTable")?.addEventListener("click", async (event) => {
   const button = event.target.closest("[data-delete-id]");
   if (!button) return;
   await deleteMatch(button.dataset.deleteId);
 });
 
-document.querySelector("#opponentInput").addEventListener("change", () => {
+document.querySelector("#opponentInput")?.addEventListener("change", () => {
   renderWinnerOptions();
   renderOpeningHandicapOptions();
   renderNextMatchHint();
 });
 
-document.querySelector("#playerAInput").addEventListener("change", () => {
+document.querySelector("#playerAInput")?.addEventListener("change", () => {
   const previousOpponent = document.querySelector("#opponentInput").value;
   renderOpponentOptions(previousOpponent);
   renderWinnerOptions();
@@ -2447,7 +2449,7 @@ document.querySelector("#playerAInput").addEventListener("change", () => {
   renderNextMatchHint();
 });
 
-document.querySelector("#openingGiverInput").addEventListener("change", () => {
+document.querySelector("#openingGiverInput")?.addEventListener("change", () => {
   const giver = document.querySelector("#openingGiverInput").value;
   const handicapInput = document.querySelector("#openingHandicapInput");
   if (!giver && handicapInput) handicapInput.value = "0";
@@ -2455,7 +2457,7 @@ document.querySelector("#openingGiverInput").addEventListener("change", () => {
   renderNextMatchHint();
 });
 
-document.querySelector("#openingHandicapInput").addEventListener("change", () => {
+document.querySelector("#openingHandicapInput")?.addEventListener("change", () => {
   const handicap = Number(document.querySelector("#openingHandicapInput").value || 0);
   const giverInput = document.querySelector("#openingGiverInput");
   if (handicap === 0 && giverInput) giverInput.value = "";
@@ -2463,7 +2465,7 @@ document.querySelector("#openingHandicapInput").addEventListener("change", () =>
   renderNextMatchHint();
 });
 
-document.querySelector("#opponentSearchInput").addEventListener("input", (event) => {
+document.querySelector("#opponentSearchInput")?.addEventListener("input", (event) => {
   renderOpponentSearch(event.target.value);
 });
 
@@ -2487,23 +2489,23 @@ document.addEventListener("click", (event) => {
   openRatingOpponentModal(button.dataset.ratingOpponent);
 });
 
-document.querySelector("#ratingOpponentModal").addEventListener("click", (event) => {
+document.querySelector("#ratingOpponentModal")?.addEventListener("click", (event) => {
   if (!event.target.closest("[data-modal-close]")) return;
   closeRatingOpponentModal();
 });
 
-document.querySelector("#ratingHeatmapModal").addEventListener("click", (event) => {
+document.querySelector("#ratingHeatmapModal")?.addEventListener("click", (event) => {
   if (!event.target.closest("[data-heatmap-modal-close]")) return;
   closeRatingHeatmapModal();
 });
 
-document.querySelector("#dailyPointModal").addEventListener("click", (event) => {
+document.querySelector("#dailyPointModal")?.addEventListener("click", (event) => {
   if (!event.target.closest("[data-daily-point-modal-close]")) return;
   closeDailyPointModal();
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape") return;
+  if (event.key !== "Escape" || !document.querySelector("#ratingOpponentModal")) return;
   if (!document.querySelector("#dailyPointModal").hidden) {
     closeDailyPointModal();
     return;
@@ -2515,17 +2517,17 @@ document.addEventListener("keydown", (event) => {
   if (!document.querySelector("#ratingOpponentModal").hidden) closeRatingOpponentModal();
 });
 
-document.querySelector("#ratingSortSelect").addEventListener("change", (event) => {
+document.querySelector("#ratingSortSelect")?.addEventListener("change", (event) => {
   ratingSortMode = event.target.value;
   renderRatingMatches();
 });
 
-document.querySelector("#ratingWinOnlyInput").addEventListener("change", (event) => {
+document.querySelector("#ratingWinOnlyInput")?.addEventListener("change", (event) => {
   ratingResultFilter = event.target.checked ? "wins" : "all";
   renderRatingMatches();
 });
 
-document.querySelector(".top-win-toggle").addEventListener("click", (event) => {
+document.querySelector(".top-win-toggle")?.addEventListener("click", (event) => {
   const button = event.target.closest("[data-top-win-mode]");
   if (!button) return;
   topWinMode = button.dataset.topWinMode;
@@ -2533,7 +2535,7 @@ document.querySelector(".top-win-toggle").addEventListener("click", (event) => {
   renderTopWinMatches();
 });
 
-document.querySelector("#rivalryPdfButton").addEventListener("click", () => {
+document.querySelector("#rivalryPdfButton")?.addEventListener("click", () => {
   titleBeforePrint = document.title;
   document.body.classList.remove("rating-print");
   document.body.classList.add("rivalry-print");
@@ -2541,7 +2543,7 @@ document.querySelector("#rivalryPdfButton").addEventListener("click", () => {
   window.print();
 });
 
-document.querySelector("#ratingPdfButton").addEventListener("click", () => {
+document.querySelector("#ratingPdfButton")?.addEventListener("click", () => {
   titleBeforePrint = document.title;
   document.body.classList.remove("rivalry-print");
   document.body.classList.add("rating-print");
@@ -2564,17 +2566,31 @@ function todayInputDate() {
   return `${year}-${month}-${day}`;
 }
 
+function chooseDuel(key) {
+  activePairKey = key;
+  activeFilter = "all";
+  activeMatchDate = activeMatchPlayer1 = activeMatchPlayer2 = "";
+  for (const id of ["matchDateFilterInput","matchPlayer1FilterInput","matchPlayer2FilterInput"]) document.getElementById(id).value="";
+  document.querySelectorAll(".seg").forEach(b=>b.classList.toggle("active",b.dataset.filter==="all"));
+  rerenderAll();
+}
 async function initApp() {
   const publicNotice = document.querySelector("#publicNotice");
-  if (publicNotice) publicNotice.textContent = `公开展示版 · 数据更新：${new Date(window.LionPublicData.updatedAt).toLocaleString("zh-CN", {timeZone:"Asia/Shanghai"})}（北京时间）｜战绩只读；数据来源：公开赛事记录及个人确认。`;
+  if (publicNotice) publicNotice.textContent = `公开展示版 · 联赛数据同步于 ${new Date(window.LionPublicData.updatedAt).toLocaleString("zh-CN", {timeZone:"Asia/Shanghai"})}（北京时间）。个人积分赛沿用原公开记录。`;
   const matchDateInput = document.querySelector("#matchDateInput");
   if (matchDateInput && !matchDateInput.value) matchDateInput.value = todayInputDate();
   try {
     await loadServerRecords();
   } catch (error) {
-    document.querySelector("#formMessage").textContent = error.message;
+    const fail=document.getElementById("court");
+    fail.textContent = "未连接到比赛库，请刷新页面。";
+    return;
   }
-  renderRatingMatches();
+  if (document.body.dataset.sport === "rating") {
+    renderRatingMatches();
+    Arena.rating(ratingMatches, ratingSourceBatches);
+    return;
+  }
   renderPairSelectors();
   renderEntrySelectors();
   rerenderAll();
